@@ -64,6 +64,40 @@ foreach (var sets in new[] { "[]", "[[]]", "[[\"O1\"],[\"unknown\"]]" })
     });
 }
 
+Run("The workshop retracts only C1 and C2 and preserves the earlier bulletin", () =>
+{
+    var history = SimulationRunner.Run(Scenario.LoadWorkshop());
+    Check(history.Length == 5);
+    Check(history[0].PublishedIds.SequenceEqual(["C1", "C3"]));
+    Check(history[0].Reviews[1].Status == ClaimStatus.Pending);
+    var before = history[^2];
+    var after = history[^1];
+    Check(before.PublishedIds.SequenceEqual(["C1", "C2", "C3", "C4", "C5"]));
+    Check(before.ActiveObservations.Contains("O1") && before.Withdrawals.Count == 0);
+    Check(after.Withdrawals["O1"] == after.Event.Reason);
+    Check(after.PublishedIds.SequenceEqual(["C3", "C4", "C5"]));
+    Check(after.Reviews.Select(r => r.Status).SequenceEqual([
+        ClaimStatus.Retracted, ClaimStatus.Retracted,
+        ClaimStatus.Retained, ClaimStatus.Retained, ClaimStatus.Retained]));
+    Check(after.Reviews[2].Decision.Sets.Single(s => s.IsComplete).Required.SequenceEqual(["O2"]));
+    Check(after.Reviews.All(r => !string.IsNullOrWhiteSpace(r.Explanation)));
+});
+
+Run("Replaying the same scenario yields identical decisions", () =>
+{
+    var scenario = Scenario.LoadWorkshop();
+    string Replay() => System.Text.Json.JsonSerializer.Serialize(SimulationRunner.Run(scenario));
+    Check(Replay() == Replay());
+});
+
+Run("An observation cannot be withdrawn before it is reported", () =>
+{
+    var scenario = Scenario.LoadWorkshop();
+    try { SimulationRunner.Run(scenario with { Events = [scenario.Events[^1]] }); }
+    catch (InvalidDataException) { return; }
+    throw new InvalidOperationException("Expected InvalidDataException");
+});
+
 return failures == 0 ? 0 : 1;
 
 void Run(string name, Action test)
