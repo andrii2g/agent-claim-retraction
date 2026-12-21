@@ -1,0 +1,63 @@
+{
+  "title": "Saturday Pottery Workshop",
+  "observations": [
+    {
+      "id": "O1",
+      "text": "Maya will demonstrate wheel throwing.",
+      "source": "Booking confirmation"
+    },
+    {
+      "id": "O2",
+      "text": "Leo will demonstrate glazing.",
+      "source": "Instructor confirmation"
+    },
+    {
+      "id": "O3",
+      "text": "All demonstrations will be livestreamed.",
+      "source": "Production team"
+    },
+    {
+      "id": "O4",
+      "text": "Doors open at 9 AM.",
+      "source": "Venue manager"
+    }
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "text": "Maya will demonstrate wheel throwing.",
+      "supportSets": [["O1"]]
+    },
+    {
+      "id": "C2",
+      "text": "Maya’s demonstration will be livestreamed.",
+      "supportSets": [["O1", "O3"]]
+    },
+    {
+      "id": "C3",
+      "text": "The workshop includes a live demonstration.",
+      "supportSets": [["O1"], ["O2"]]
+    },
+    {
+      "id": "C4",
+      "text": "Leo’s demonstration will be livestreamed.",
+      "supportSets": [["O2", "O3"]]
+    },
+    {
+      "id": "C5",
+      "text": "Doors open at 9 AM.",
+      "supportSets": [["O4"]]
+    }
+  ],
+  "events": [
+    { "type": "observe", "observationId": "O1" },
+    { "type": "observe", "observationId": "O2" },
+    { "type": "observe", "observationId": "O3" },
+    { "type": "observe", "observationId": "O4" },
+    {
+      "type": "withdraw",
+      "observationId": "O1",
+      "reason": "Maya’s booking confirmation was for last week’s workshop."
+    }
+  ]
+}
