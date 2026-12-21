@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json;
 using AgentClaimRetraction;
+using AgentClaimRetraction.Reporting;
 
 int failures = 0;
 
@@ -86,7 +88,7 @@ Run("The workshop retracts only C1 and C2 and preserves the earlier bulletin", (
 Run("Replaying the same scenario yields identical decisions", () =>
 {
     var scenario = Scenario.LoadWorkshop();
-    string Replay() => System.Text.Json.JsonSerializer.Serialize(SimulationRunner.Run(scenario));
+    string Replay() => JsonSerializer.Serialize(SimulationRunner.Run(scenario));
     Check(Replay() == Replay());
 });
 
@@ -96,6 +98,24 @@ Run("An observation cannot be withdrawn before it is reported", () =>
     try { SimulationRunner.Run(scenario with { Events = [scenario.Events[^1]] }); }
     catch (InvalidDataException) { return; }
     throw new InvalidOperationException("Expected InvalidDataException");
+});
+
+Run("The standalone report embeds every step and treats scenario text as data", () =>
+{
+    var scenario = Scenario.LoadWorkshop() with { Title = "Clay & </script><b>glaze</b>" };
+    var html = HtmlReportWriter.Render(scenario, SimulationRunner.Run(scenario));
+    Check(!html.Contains(scenario.Title));
+    Check(!html.Contains("<script src") && !html.Contains("<link "));
+    Check(html.Contains("function render()") && html.Contains("class=\"pottery\""));
+    const string marker = "<script id=\"data\" type=\"application/json\">";
+    var payload = html.Split(marker)[1].Split("</script>")[0];
+    using var data = JsonDocument.Parse(payload);
+    Check(data.RootElement.GetProperty("title").GetString() == scenario.Title);
+    var steps = data.RootElement.GetProperty("history");
+    Check(steps.GetArrayLength() == 5);
+    Check(steps[3].GetProperty("publishedIds").GetArrayLength() == 5);
+    Check(steps[4].GetProperty("publishedIds").GetArrayLength() == 3);
+    Check(steps[4].GetProperty("reviews")[2].GetProperty("status").GetString() == "Retained");
 });
 
 return failures == 0 ? 0 : 1;

@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../scenarios/pottery-workshop.json" LogicalName="pottery-workshop.json" />
+    <EmbeddedResource Include="Reporting/*.*" Exclude="Reporting/*.cs" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

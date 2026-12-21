@@ -1,5 +1,6 @@
 using System.Text;
 using AgentClaimRetraction;
+using AgentClaimRetraction.Reporting;
 
 Console.OutputEncoding = Encoding.UTF8;
 var scenario = Scenario.LoadWorkshop();
@@ -21,3 +22,8 @@ foreach (var snapshot in history)
             Console.WriteLine($"           {review.Decision.ClaimId} {review.Status,-10} {review.Explanation}");
     }
 }
+
+Directory.CreateDirectory("output");
+var reportPath = Path.GetFullPath(Path.Combine("output", "report.html"));
+File.WriteAllText(reportPath, HtmlReportWriter.Render(scenario, history));
+Console.WriteLine($"\nReport saved to {reportPath}");

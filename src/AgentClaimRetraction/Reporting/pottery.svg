@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 150" fill="#192d4a" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="grain" width="7" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 0h1v1H0zM3 4l1-1v1zM6 1h.8v.8H6z" fill="#fbf8f0"/>
+    </pattern>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 4 4 0" stroke="#192d4a" stroke-width=".8"/>
+    </pattern>
+  </defs>
+  <circle cx="223" cy="58" r="46" fill="#ed7843"/>
+  <circle cx="223" cy="58" r="46" fill="url(#grain)" opacity=".57"/>
+  <path d="M35 131Q95 122 295 129L264 134l44 2-94 6-135-4 20-4z" fill="#e6d4bd"/>
+  <path d="M14 134l55-2m-26 5 77 2m-16-9 194 2m-135 6 95 3m24-5h37" fill="none" stroke="#192d4a" opacity=".65"/>
+
+  <!-- Cobalt vase and cut olive branches -->
+  <path d="M146 41q13-4 32 0l-1 5h-30z"/>
+  <path d="M161 45Q133 16 81 22m60 8-19-19m-6 12-18 9m26-8-8 4m28 3-5 4m28 8q9-23 43-31m-27 11 18 1" fill="none" stroke="#192d4a" stroke-width="1.6"/>
+  <path d="M88 22Q66 9 51 24q15 7 37-2M105 22Q91 4 76 6q5 13 29 16M106 28Q83 28 76 45q22-3 30-17M122 25q-15 3-20 16 15 0 20-16M128 17Q123 3 104 3q8 13 24 14M144 33q-14 0-19 16 15-4 19-16M151 36Q152 14 136 9q0 18 15 27M177 31q13-4 22 8-16 1-22-8M185 23Q197 9 185 3q-7 11 0 20M195 24q14-8 27 3-13 6-27-3M197 16Q215 1 233 6q-10 10-36 10"/>
+  <path d="M147 44q3 19-14 25c-32 13-21 43 2 57l1 4q20 3 48 0l1-4c30-20 33-49 6-58q-18-6-14-24-16 2-30 0" fill="#2547ad"/>
+  <path d="M176 58q3 6 15 10c27 9 24 38-6 58l-1 4q-23 3-48 0l-1-4c60 4 75-42 41-68" opacity=".48"/>
+  <path d="M183 65c40 20 9 64-40 62q36 5 44-3 46-40-4-59" fill="url(#grain)" opacity=".6"/>
+  <g fill="none" stroke="#fbf8f0">
+    <path d="M148 49q15 3 28 0m-32 12q18 4 35 0m-38 3q19 5 41 0M121 74q30 13 79 0m-76 42q37 12 73 0" stroke-width="1.6"/>
+    <path d="M151 54v3m5-2v3m6-3v3m6-3v3m5-4v3M117 99q4-26 10-1t14 2 16 0 16 0 16-2 15-8" stroke-width="3"/>
+    <path d="M134 90l1 .5m13 17h1m15-17h1m15 16h1" stroke-width="4.7"/>
+  </g>
+
+  <!-- Earthenware pitcher -->
+  <path d="M70 85C27 66 22 117 66 120" fill="none" stroke="#d85c38" stroke-width="9"/>
+  <path d="M61 66q13 3 36 0l15-6-9 14c-4 10 20 18 18 39q-1 14-18 22-20 4-40-2C39 104 71 91 66 78z" fill="#d85c38"/>
+  <path d="M62 66q16-6 37-2l13-4-15 8q-22 2-35-2"/>
+  <path d="M55 108q2 22 50 20l-4 7q-20 3-38-2-9-10-8-25" fill="url(#hatch)" opacity=".59"/>
+  <path d="M67 75q16 4 34 0M67 85q18 5 36 0m-37 32q24 0 37-23" fill="none" stroke="#fbf8f0" stroke-width="2.3"/>
+  <path d="M75 117q-13-4-13-15 10 3 13 15m8-3q-14-11-8-19 10 6 8 19m8-5q-9-11 1-17 5 6-1 17m-13 7q9 11 21 6-5-8-21-6m12-7q10 8 19-1-8-5-19 1" fill="#fbf8f0"/>
+  <path d="M68 80q15 4 32 0M59 119q15 14 51 10" fill="none" stroke="#192d4a" stroke-width="1.4"/>
+  <path d="M104 86q30 23 5 45l-5-3q15-21 0-42" fill="url(#grain)"/>
+
+  <!-- Slip-painted serving bowl -->
+  <path d="M221 130v8q18 4 42 0v-9" fill="#2547ad"/>
+  <path d="M180 96c9 49 113 55 126 0z" fill="#fbf8f0" stroke="#192d4a" stroke-width="2"/>
+  <ellipse cx="243" cy="96" rx="63" ry="10" fill="#2547ad" stroke="#192d4a" stroke-width="2"/>
+  <path d="M187 97q42-12 106-3M199 99q39-7 66-4" fill="none" stroke="#fbf8f0" stroke-width="1.5"/>
+  <path d="M188 101q14 9 13 17-8-5-13-17M199 103q15 8 14 20-9-6-14-20M212 105q14 7 13 22-9-6-13-22M227 106q10 8 9 23-7-5-9-23M243 106q6 13 0 23-6-10 0-23M259 106q-2 16-10 23-1-15 10-23M274 105q-4 16-13 22-1-13 13-22M287 103q-5 14-14 20 0-12 14-20M298 101q-5 13-14 17 2-9 14-17" fill="#2547ad"/>
+  <path d="M199 120q37 23 88-1" fill="none" stroke="#2547ad" stroke-width="2.5"/>
+</svg>

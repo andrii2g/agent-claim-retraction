@@ -1,0 +1,146 @@
+:root {
+  --paper: #f8f7f1;
+  --ink: #192b45;
+  --blue: #2649ac;
+  --muted: #586477;
+  --line: #dedfdc;
+  --green: #137460;
+  --rust: #b34026;
+  --serif: Georgia, 'Times New Roman', serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 'Segoe UI', Arial, sans-serif }
+[hidden], .symbols { display: none !important }
+.wrap { width: min(1120px, 90%); margin-inline: auto }
+main { padding-bottom: 54px }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font: inherit; font-weight: 600; background: none; border: none; color: inherit; padding: 0 }
+button:disabled { cursor: default; opacity: .36 }
+button:focus-visible, summary:focus-visible { outline: 3px solid #e77844; outline-offset: 3px }
+.icon { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.85; width: 19px; height: 19px; flex: none }
+header { border-bottom: 1px solid #d9dbd6; background: #fffef9 }
+.mast, .brand, nav, .hero, #metrics, #metrics span, .controls, .buttons, #timeline, .heading, .agent, .sets { display: flex; align-items: center }
+.mast, .hero, .heading { justify-content: space-between }
+.brand { gap: 12px; font-size: 19px; font-weight: 700; letter-spacing: -.55px }
+.brand svg { color: var(--blue); fill: var(--blue) }
+nav { gap: 32px }
+nav button { font-size: 15px; color: var(--muted); height: 70px; border-block: 3px solid transparent }
+nav button[aria-pressed=true], nav button:hover { color: var(--blue); border-bottom-color: currentColor }
+.hero { padding: 25px 0 22px; gap: 10px }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--blue); text-transform: uppercase }
+.eyebrow:before { content: ""; display: inline-block; vertical-align: middle; width: 28px; height: 2px; margin: 0 10px 3px 0; background: currentColor }
+h1, h2, p, ul { margin: 0 }
+h1 { font: normal clamp(36px, 4.25vw, 58px)/1.12 var(--serif); letter-spacing: -.047em; margin: 9px 0 19px }
+.pottery { width: 30%; flex-shrink: 0 }
+.pottery svg { width: 100%; display: block }
+#metrics { flex-wrap: wrap; gap: 9px 0; font-size: 15px; font-weight: 600 }
+#metrics span { gap: 8px; line-height: 17px; padding: 0 19px; border-left: 1px solid #caccce }
+#metrics span:first-child { border: none; padding-left: 0; color: var(--muted) }
+#metrics b, .mark, .avatar { display: grid; place-items: center; border-radius: 50% }
+#metrics b { background: currentColor; width: 17px; height: 17px }
+#metrics b svg { color: white; width: 13px; height: 13px; stroke-width: 3 }
+.Retained { color: var(--green); --tint: #e3f3eb }
+.Retracted, .withdraw { color: var(--rust); --tint: #fbe9e2 }
+.Published { color: var(--blue); --tint: #e8edfc }
+.Pending { color: var(--muted) }
+.panel { background: #fffefa; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 4px #20272406 }
+.player { margin-bottom: 24px }
+.controls { padding: 18px 25px; gap: 26px }
+.buttons { gap: 8px }
+.buttons button { height: 39px; border-radius: 8px; font-size: 15px }
+#play { color: white; background: var(--blue); width: 106px; margin-right: 3px }
+#play:hover { background: #15378b }
+.square { border: 1px solid #d5d9df; width: 39px }
+.square:not(:disabled):hover, #timeline button:hover { background: #f0f3fc; border-color: var(--blue) }
+#position { font-size: 14px; color: var(--muted); font-weight: 600; white-space: nowrap }
+#timeline { flex: 1; isolation: isolate; justify-content: space-between; gap: 8px; position: relative }
+#timeline:before { content: ""; position: absolute; inset: 50% 0 auto; height: 2px; background: #d9dfea; z-index: -1 }
+#timeline button { gap: 4px; font: 600 14px Consolas, monospace; border: 1px solid #cdd8ee; padding: 7px 13px; border-radius: 20px; color: var(--blue); background: #eff3ff }
+#timeline button.withdraw { color: var(--rust); background: #fff2e9; border-color: #eccbbc }
+#timeline button.future { color: #687383; background: #fffefa; border-color: var(--line) }
+#timeline button[aria-current=step] { background: var(--blue); color: white; border-color: transparent; box-shadow: 0 0 0 4px #e5ebff }
+#timeline button.withdraw[aria-current=step] { background: #bc4828; box-shadow: 0 0 0 4px #fae7de }
+#timeline button:hover { transform: translateY(-2px) }
+#timeline .icon { width: 15px; height: 15px; stroke-width: 2.6 }
+.agents { border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; padding: 19px 0; background: #fcfbf6; border-radius: 0 0 14px 14px }
+.agent { align-items: flex-start; gap: 14px; padding: 0 25px; font-size: 16px }
+.agent + .agent { border-left: 1px solid var(--line) }
+.avatar { width: 37px; height: 37px; background: #fae9db; color: var(--rust); flex: none }
+.agent + .agent .avatar { background: #e9eefd; color: var(--blue) }
+.agent p { margin-top: 4px; font-size: 14.5px; color: var(--muted) }
+.tag { background: var(--tint, #eef0f2); font: bold 13px/1.25 Consolas, monospace; padding: 4px 8px; border-radius: 5px }
+#bulletins { display: grid; grid-template-columns: 1fr 1fr; gap: 22px }
+.sheet, #log { padding: 0 26px 12px; overflow: hidden }
+.heading { padding-block: 20px 17px; border-bottom: 1px solid var(--line); gap: 12px }
+h2 { font: bold 26px/1.15 var(--serif); letter-spacing: -.035em }
+.heading > span { font-size: 14px; color: var(--muted); white-space: nowrap }
+.sheet:last-child { border-color: #b8c6e7; box-shadow: inset 0 3px var(--blue) }
+.sheet:last-child h2 { color: var(--blue) }
+ul { padding: 0; list-style: none }
+li, summary { display: flex; align-items: center; gap: 13px; padding: 15px 0; line-height: 1.4 }
+li + li, details + details { border-top: 1px solid #eaebe6 }
+li span:nth-child(2), summary span:nth-child(2) { flex: 1; color: var(--ink) }
+li.Retracted span:nth-child(2) { color: #90452f; text-decoration: line-through; text-decoration-color: #cc674a }
+.mark { width: 20px; height: 20px; background: var(--tint) }
+.mark svg { stroke-width: 3; width: 14px }
+.empty { padding-top: 20px; color: var(--muted) }
+summary { cursor: pointer; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary:hover span:nth-child(2) { color: var(--blue) }
+summary strong { font-size: 14px }
+details[open] summary svg { transform: rotate(90deg) }
+.reason { padding: 0 0 20px 44px; font-size: 15px }
+.sets { gap: 15px; margin-top: 13px }
+.set { display: grid; gap: 9px; background: #f4f5f7; border-radius: 9px; padding: 15px; flex: 1 }
+.set b { font-size: 14px; margin-right: 4px }
+.set small { display: block; color: var(--muted) }
+.set .missing, .missing small { color: var(--rust) }
+.sets em { font: bold 13px Consolas, monospace; color: var(--blue) }
+@media (max-width: 950px) {
+  .wrap { width: 94% }
+  nav { gap: 18px }
+  .controls { gap: 14px; padding-inline: 18px }
+  .agent { gap: 9px; padding-inline: 16px }
+  .sheet, #log { padding-inline: 17px }
+  #bulletins { gap: 14px }
+  #metrics span { padding-inline: 12px }
+  li { font-size: 15px; gap: 9px }
+}
+@media (max-width: 780px) {
+  .wrap { width: 92% }
+  .mast { flex-direction: column; padding-top: 14px; gap: 6px }
+  nav { justify-content: space-between; width: min(100%, 450px); gap: 8px }
+  nav button { height: 46px; gap: 5px; font-size: 14px }
+  .hero { position: relative }
+  h1 { font-size: clamp(34px, 6vw, 42px); max-width: 68% }
+  .pottery { position: absolute; right: 0; top: 42px; width: 33% }
+  .eyebrow { font-size: 10px }
+  #metrics { font-size: 14px }
+  .controls { flex-wrap: wrap; justify-content: space-between; gap: 18px 5px; padding: 14px }
+  #timeline { flex-basis: 100%; gap: 4px }
+  #timeline button { font-size: 13px; padding: 7px 9px }
+  .agents, #bulletins { grid-template-columns: 1fr }
+  .agents { gap: 13px; padding: 16px 0 }
+  .agent + .agent { border: none }
+  .player { margin-bottom: 15px }
+  .reason { padding-left: 0 }
+  .sets { flex-direction: column; align-items: stretch }
+  .heading { padding-block: 16px }
+  h2 { font-size: 23px }
+  summary { font-size: 14px; gap: 6px }
+}
+@media (max-width: 530px) {
+  #metrics span:first-child { flex-basis: 100% }
+  #metrics span:nth-child(2) { padding-left: 0; border: none }
+  nav button .icon { display: none }
+  .pottery { top: 58px; width: 37% }
+  h1 { max-width: 65%; font-size: clamp(28px, 7.8vw, 36px) }
+  #timeline button { padding-inline: 6px }
+  #play { width: 88px }
+  .buttons { gap: 5px }
+}
+@media (max-width: 370px) {
+  .square { width: 32px }
+  #timeline button { padding-inline: 4px }
+  .controls { padding-inline: 9px }
+  #position { font-size: 12px }
+}
