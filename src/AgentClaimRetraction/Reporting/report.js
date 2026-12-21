@@ -80,7 +80,9 @@ function bulletin(label, ids, step, original) {
 }
 
 function decisionLog(step) {
-    const rows = step.reviews.map(({ decision, status, explanation }) => {
+    // Keep the same claims expanded while stepping through the evidence.
+    const expanded = [...get("log").querySelectorAll("details")].map(row => row.open);
+    const rows = step.reviews.map(({ decision, status, explanation }, i) => {
         const sets = decision.sets.map(set => {
             const members = set.required.map(id => {
                 const missing = set.missing.includes(id);
@@ -91,7 +93,7 @@ function decisionLog(step) {
             return `<div class="set"><b>${set.isComplete ? "Complete" : "Incomplete"}</b>
                 ${members.join("<em>AND</em>")}</div>`;
         });
-        return `<details><summary>
+        return `<details${expanded[i] ? " open" : ""}><summary>
             <span class="tag">${escapeHtml(decision.claimId)}</span>
             <span>${escapeHtml(claim(decision.claimId).text)}</span>
             <strong class="${status}">${status}</strong>${icon("next")}
@@ -111,6 +113,7 @@ function render() {
         bulletin(changing ? "Original bulletin" : "Previous bulletin", steps[index - 1]?.publishedIds ?? [], step, true) +
         bulletin(changing ? "Revised bulletin" : "Current bulletin", step.publishedIds, step, false);
     decisionLog(step);
+    [...get("diagrams").children].forEach((map, i) => map.toggleAttribute("hidden", i !== index));
     get("prev").disabled = index === 0;
     get("forward").disabled = index === steps.length - 1;
     get("play").innerHTML = timer ? icon("pause") + "Pause" :

@@ -27,3 +27,6 @@ Directory.CreateDirectory("output");
 var reportPath = Path.GetFullPath(Path.Combine("output", "report.html"));
 File.WriteAllText(reportPath, HtmlReportWriter.Render(scenario, history));
 Console.WriteLine($"\nReport saved to {reportPath}");
+var mapPath = Path.Combine("output", "evidence.svg");
+File.WriteAllText(mapPath, EvidenceMap.Render(scenario, history[^1]) + "\n");
+Console.WriteLine($"Final evidence map saved to {Path.GetFullPath(mapPath)}");

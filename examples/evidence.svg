@@ -1,0 +1,65 @@
+<svg viewBox="0 0 1080 518" role="img" font-family="Segoe UI, Arial, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <title>Saturday Pottery Workshop · Evidence after O1 was withdrawn</title>
+  <rect x="0" y="0" width="1080" height="518" rx="9" fill="#fffefa" stroke="#fffefa" />
+  <text x="20" y="30" fill="#2649ac" font-size="13" font-weight="600">OBSERVATIONS</text>
+  <text x="510" y="30" fill="#2649ac" font-size="13" font-weight="600" text-anchor="middle">SUPPORT SETS</text>
+  <text x="675" y="30" fill="#2649ac" font-size="13" font-weight="600">BULLETIN CLAIMS</text>
+  <g fill="none">
+    <path d="M321 101 C384 101 384 89 447 89" stroke="#b34026" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M573 89 C616 89 616 89 660 89" stroke="#b34026" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 101 C384 101 384 183 447 183" stroke="#b34026" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 339 C384 339 384 183 447 183" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 183 C616 183 616 183 660 183" stroke="#b34026" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 101 C384 101 384 254 447 254" stroke="#b34026" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M573 254 C616 254 616 277 660 277" stroke="#b34026" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 220 C384 220 384 300 447 300" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 300 C616 300 616 277 660 277" stroke="#137460" stroke-width="2" />
+    <path d="M321 220 C384 220 384 371 447 371" stroke="#2649ac" stroke-width="2" />
+    <path d="M321 339 C384 339 384 371 447 371" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 371 C616 371 616 371 660 371" stroke="#137460" stroke-width="2" />
+    <path d="M321 458 C384 458 384 465 447 465" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 465 C616 465 616 465 660 465" stroke="#137460" stroke-width="2" />
+  </g>
+  <g>
+    <rect x="14" y="69" width="307" height="64" rx="9" fill="#fff2eb" stroke="#b34026" />
+    <text x="28" y="94" fill="#b34026" font-size="14" font-weight="600">O1   ·   Withdrawn</text>
+    <text x="28" y="117" fill="#192b45" font-size="15">Maya will demonstrate wheel throwing.</text>
+    <rect x="14" y="188" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="213" fill="#2649ac" font-size="14" font-weight="600">O2   ·   Active</text>
+    <text x="28" y="236" fill="#192b45" font-size="15">Leo will demonstrate glazing.</text>
+    <rect x="14" y="307" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="332" fill="#2649ac" font-size="14" font-weight="600">O3   ·   Active</text>
+    <text x="28" y="355" fill="#192b45" font-size="15">All demonstrations will be livestreamed.</text>
+    <rect x="14" y="426" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="451" fill="#2649ac" font-size="14" font-weight="600">O4   ·   Active</text>
+    <text x="28" y="474" fill="#192b45" font-size="15">Doors open at 9 AM.</text>
+    <rect x="660" y="57" width="406" height="64" rx="9" fill="#fffefa" stroke="#b34026" />
+    <text x="675" y="82" fill="#b34026" font-size="14" font-weight="600">C1   ·   Retracted</text>
+    <text x="675" y="105" fill="#192b45" font-size="16">Maya will demonstrate wheel throwing.</text>
+    <rect x="447" y="75" width="126" height="28" rx="9" fill="#fffefa" stroke="#b34026" />
+    <text x="510" y="94" fill="#b34026" font-size="14" font-weight="600" text-anchor="middle">O1</text>
+    <rect x="660" y="151" width="406" height="64" rx="9" fill="#fffefa" stroke="#b34026" />
+    <text x="675" y="176" fill="#b34026" font-size="14" font-weight="600">C2   ·   Retracted</text>
+    <text x="675" y="199" fill="#192b45" font-size="16">Maya’s demonstration will be livestreamed.</text>
+    <rect x="447" y="169" width="126" height="28" rx="9" fill="#fffefa" stroke="#b34026" />
+    <text x="510" y="188" fill="#b34026" font-size="14" font-weight="600" text-anchor="middle">O1 AND O3</text>
+    <rect x="660" y="245" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="270" fill="#137460" font-size="14" font-weight="600">C3   ·   Retained</text>
+    <text x="675" y="293" fill="#192b45" font-size="16">The workshop includes a live demonstration.</text>
+    <text x="510" y="281" fill="#647184" font-size="11" font-weight="600" text-anchor="middle">OR</text>
+    <rect x="447" y="240" width="126" height="28" rx="9" fill="#fffefa" stroke="#b34026" />
+    <text x="510" y="259" fill="#b34026" font-size="14" font-weight="600" text-anchor="middle">O1</text>
+    <rect x="447" y="286" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="305" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O2</text>
+    <rect x="660" y="339" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="364" fill="#137460" font-size="14" font-weight="600">C4   ·   Retained</text>
+    <text x="675" y="387" fill="#192b45" font-size="16">Leo’s demonstration will be livestreamed.</text>
+    <rect x="447" y="357" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="376" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O2 AND O3</text>
+    <rect x="660" y="433" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="458" fill="#137460" font-size="14" font-weight="600">C5   ·   Retained</text>
+    <text x="675" y="481" fill="#192b45" font-size="16">Doors open at 9 AM.</text>
+    <rect x="447" y="451" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="470" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O4</text>
+  </g>
+</svg>

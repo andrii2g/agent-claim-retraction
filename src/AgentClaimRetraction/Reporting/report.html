@@ -19,7 +19,7 @@
     <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="graph" viewBox="0 0 24 24"><circle cx="5" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="12" r="3"/><path d="m8 6 8 5m-8 7 8-5"/></symbol>
   </svg>
   <header>
     <div class="wrap mast">
@@ -32,6 +32,7 @@
       </div>
       <nav aria-label="Report view">
         <button data-view="bulletins"><svg class="icon"><use href="#pages"/></svg>Bulletins</button>
+        <button data-view="map"><svg class="icon"><use href="#graph"/></svg>Evidence map</button>
         <button data-view="log"><svg class="icon"><use href="#list"/></svg>Decision log</button>
       </nav>
     </div>
@@ -68,6 +69,10 @@
       </div>
     </section>
     <section id="bulletins" aria-label="Bulletin comparison"></section>
+    <section id="map" class="panel" hidden aria-label="Evidence map">
+      <div class="heading"><h2>Evidence map</h2><span>Dashed lines indicate missing evidence</span></div>
+      <div id="diagrams" tabindex="0" aria-label="Observation and claim dependencies"><!--MAPS--></div>
+    </section>
     <section id="log" class="panel" hidden aria-label="Decision log"></section>
   </main>
   <script id="data" type="application/json"><!--DATA--></script>

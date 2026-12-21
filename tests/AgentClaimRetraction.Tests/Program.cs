@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
+using System.Xml.Linq;
 using AgentClaimRetraction;
 using AgentClaimRetraction.Reporting;
 
@@ -76,13 +77,26 @@ Run("The workshop retracts only C1 and C2 and preserves the earlier bulletin", (
     var after = history[^1];
     Check(before.PublishedIds.SequenceEqual(["C1", "C2", "C3", "C4", "C5"]));
     Check(before.ActiveObservations.Contains("O1") && before.Withdrawals.Count == 0);
+    Check(before.Reviews[2].Decision.Sets.All(set => set.IsComplete));
     Check(after.Withdrawals["O1"] == after.Event.Reason);
+    Check(after.ActiveObservations.Contains("O3"));
+    Check(after.Reviews[1].Decision.Sets.Single().Missing.SequenceEqual(["O1"]));
     Check(after.PublishedIds.SequenceEqual(["C3", "C4", "C5"]));
     Check(after.Reviews.Select(r => r.Status).SequenceEqual([
         ClaimStatus.Retracted, ClaimStatus.Retracted,
         ClaimStatus.Retained, ClaimStatus.Retained, ClaimStatus.Retained]));
     Check(after.Reviews[2].Decision.Sets.Single(s => s.IsComplete).Required.SequenceEqual(["O2"]));
     Check(after.Reviews.All(r => !string.IsNullOrWhiteSpace(r.Explanation)));
+});
+
+Run("Withdrawing Leo's confirmation as well leaves only the opening time", () =>
+{
+    var workshop = Scenario.LoadWorkshop();
+    var extra = new ScenarioEvent("withdraw", "O2", "Leo’s confirmation belongs to a different workshop.");
+    var history = SimulationRunner.Run(workshop with { Events = [.. workshop.Events, extra] });
+    Check(history[^1].PublishedIds.SequenceEqual(["C5"]));
+    Check(history[^1].Reviews[2].Status == ClaimStatus.Retracted);
+    Check(history[^1].Reviews[3].Status == ClaimStatus.Retracted);
 });
 
 Run("Replaying the same scenario yields identical decisions", () =>
@@ -116,6 +130,22 @@ Run("The standalone report embeds every step and treats scenario text as data", 
     Check(steps[3].GetProperty("publishedIds").GetArrayLength() == 5);
     Check(steps[4].GetProperty("publishedIds").GetArrayLength() == 3);
     Check(steps[4].GetProperty("reviews")[2].GetProperty("status").GetString() == "Retained");
+});
+
+Run("Each replay step includes its own evidence diagram", () =>
+{
+    var scenario = Scenario.LoadWorkshop();
+    var history = SimulationRunner.Run(scenario);
+    var html = HtmlReportWriter.Render(scenario, history);
+    var diagrams = history.Select(step => EvidenceMap.Render(scenario, step)).ToArray();
+    Check(diagrams.All(html.Contains));
+    XNamespace svg = "http://www.w3.org/2000/svg";
+    var before = XElement.Parse(diagrams[^2]);
+    var after = XElement.Parse(diagrams[^1]);
+    Check(!before.Descendants(svg + "path").Any(path => path.Attribute("stroke-dasharray") != null));
+    Check(after.Descendants(svg + "path").Count(path => path.Attribute("stroke-dasharray") != null) == 6);
+    Check(after.Value.Contains("O1 AND O3"));
+    Check(after.Value.Contains("C3   ·   Retained"));
 });
 
 return failures == 0 ? 0 : 1;

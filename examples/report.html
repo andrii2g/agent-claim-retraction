@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Claim Retraction</title>
+  <style>:root {
+  --paper: #f8f7f1;
+  --ink: #192b45;
+  --blue: #2649ac;
+  --muted: #586477;
+  --line: #dedfdc;
+  --green: #137460;
+  --rust: #b34026;
+  --serif: Georgia, 'Times New Roman', serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 'Segoe UI', Arial, sans-serif }
+[hidden], .symbols { display: none !important }
+.wrap { width: min(1120px, 90%); margin-inline: auto }
+main { padding-bottom: 54px }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font: inherit; font-weight: 600; background: none; border: none; color: inherit; padding: 0 }
+button:disabled { cursor: default; opacity: .36 }
+button:focus-visible, summary:focus-visible { outline: 3px solid #e77844; outline-offset: 3px }
+.icon { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.85; width: 19px; height: 19px; flex: none }
+header { border-bottom: 1px solid #d9dbd6; background: #fffef9 }
+.mast, .brand, nav, .hero, #metrics, #metrics span, .controls, .buttons, #timeline, .heading, .agent, .sets { display: flex; align-items: center }
+.mast, .hero, .heading { justify-content: space-between }
+.brand { gap: 12px; font-size: 19px; font-weight: 700; letter-spacing: -.55px }
+.brand svg { color: var(--blue); fill: var(--blue) }
+nav { gap: 32px }
+nav button { font-size: 15px; color: var(--muted); height: 70px; border-block: 3px solid transparent }
+nav button[aria-pressed=true], nav button:hover { color: var(--blue); border-bottom-color: currentColor }
+.hero { padding: 25px 0 22px; gap: 10px }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--blue); text-transform: uppercase }
+.eyebrow:before { content: ""; display: inline-block; vertical-align: middle; width: 28px; height: 2px; margin: 0 10px 3px 0; background: currentColor }
+h1, h2, p, ul { margin: 0 }
+h1 { font: normal clamp(36px, 4.25vw, 58px)/1.12 var(--serif); letter-spacing: -.047em; margin: 9px 0 19px }
+.pottery { width: 30%; flex-shrink: 0 }
+.pottery svg { width: 100%; display: block }
+#metrics { flex-wrap: wrap; gap: 9px 0; font-size: 15px; font-weight: 600 }
+#metrics span { gap: 8px; line-height: 17px; padding: 0 19px; border-left: 1px solid #caccce }
+#metrics span:first-child { border: none; padding-left: 0; color: var(--muted) }
+#metrics b, .mark, .avatar { display: grid; place-items: center; border-radius: 50% }
+#metrics b { background: currentColor; width: 17px; height: 17px }
+#metrics b svg { color: white; width: 13px; height: 13px; stroke-width: 3 }
+.Retained { color: var(--green); --tint: #e3f3eb }
+.Retracted, .withdraw { color: var(--rust); --tint: #fbe9e2 }
+.Published { color: var(--blue); --tint: #e8edfc }
+.Pending { color: var(--muted) }
+.panel { background: #fffefa; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 4px #20272406 }
+.player { margin-bottom: 24px }
+.controls { padding: 18px 25px; gap: 26px }
+.buttons { gap: 8px }
+.buttons button { height: 39px; border-radius: 8px; font-size: 15px }
+#play { color: white; background: var(--blue); width: 106px; margin-right: 3px }
+#play:hover { background: #15378b }
+.square { border: 1px solid #d5d9df; width: 39px }
+.square:not(:disabled):hover, #timeline button:hover { background: #f0f3fc; border-color: var(--blue) }
+#position { font-size: 14px; color: var(--muted); font-weight: 600; white-space: nowrap }
+#timeline { flex: 1; isolation: isolate; justify-content: space-between; gap: 8px; position: relative }
+#timeline:before { content: ""; position: absolute; inset: 50% 0 auto; height: 2px; background: #d9dfea; z-index: -1 }
+#timeline button { gap: 4px; font: 600 14px Consolas, monospace; border: 1px solid #cdd8ee; padding: 7px 13px; border-radius: 20px; color: var(--blue); background: #eff3ff }
+#timeline button.withdraw { color: var(--rust); background: #fff2e9; border-color: #eccbbc }
+#timeline button.future { color: #687383; background: #fffefa; border-color: var(--line) }
+#timeline button[aria-current=step] { background: var(--blue); color: white; border-color: transparent; box-shadow: 0 0 0 4px #e5ebff }
+#timeline button.withdraw[aria-current=step] { background: #bc4828; box-shadow: 0 0 0 4px #fae7de }
+#timeline button:hover { transform: translateY(-2px) }
+#timeline .icon { width: 15px; height: 15px; stroke-width: 2.6 }
+.agents { border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; padding: 19px 0; background: #fcfbf6; border-radius: 0 0 14px 14px }
+.agent { align-items: flex-start; gap: 14px; padding: 0 25px; font-size: 16px }
+.agent + .agent { border-left: 1px solid var(--line) }
+.avatar { width: 37px; height: 37px; background: #fae9db; color: var(--rust); flex: none }
+.agent + .agent .avatar { background: #e9eefd; color: var(--blue) }
+.agent p { margin-top: 4px; font-size: 14.5px; color: var(--muted) }
+.tag { background: var(--tint, #eef0f2); font: bold 13px/1.25 Consolas, monospace; padding: 4px 8px; border-radius: 5px }
+#bulletins { display: grid; grid-template-columns: 1fr 1fr; gap: 22px }
+.sheet, #log, #map { padding: 0 26px 12px; overflow: hidden }
+#diagrams { overflow-x: auto; padding: 8px 0 }
+#diagrams svg { display: block; width: 100%; min-width: 900px }
+.heading { padding-block: 20px 17px; border-bottom: 1px solid var(--line); gap: 12px }
+h2 { font: bold 26px/1.15 var(--serif); letter-spacing: -.035em }
+.heading > span { font-size: 14px; color: var(--muted); white-space: nowrap }
+.sheet:last-child { border-color: #b8c6e7; box-shadow: inset 0 3px var(--blue) }
+.sheet:last-child h2 { color: var(--blue) }
+ul { padding: 0; list-style: none }
+li, summary { display: flex; align-items: center; gap: 13px; padding: 15px 0; line-height: 1.4 }
+li + li, details + details { border-top: 1px solid #eaebe6 }
+li span:nth-child(2), summary span:nth-child(2) { flex: 1; color: var(--ink) }
+li.Retracted span:nth-child(2) { color: #90452f; text-decoration: line-through; text-decoration-color: #cc674a }
+.mark { width: 20px; height: 20px; background: var(--tint) }
+.mark svg { stroke-width: 3; width: 14px }
+.empty { padding-top: 20px; color: var(--muted) }
+summary { cursor: pointer; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary:hover span:nth-child(2) { color: var(--blue) }
+summary strong { font-size: 14px }
+details[open] summary svg { transform: rotate(90deg) }
+.reason { padding: 0 0 20px 44px; font-size: 15px }
+.sets { gap: 15px; margin-top: 13px }
+.set { display: grid; gap: 9px; background: #f4f5f7; border-radius: 9px; padding: 15px; flex: 1 }
+.set b { font-size: 14px; margin-right: 4px }
+.set small { display: block; color: var(--muted) }
+.set .missing, .missing small { color: var(--rust) }
+.sets em { font: bold 13px Consolas, monospace; color: var(--blue) }
+@media (max-width: 950px) {
+  .wrap { width: 94% }
+  nav { gap: 18px }
+  .controls { gap: 14px; padding-inline: 18px }
+  .agent { gap: 9px; padding-inline: 16px }
+  .sheet, #log, #map { padding-inline: 17px }
+  #bulletins { gap: 14px }
+  #metrics span { padding-inline: 12px }
+  li { font-size: 15px; gap: 9px }
+}
+@media (max-width: 780px) {
+  .wrap { width: 92% }
+  .mast { flex-direction: column; padding-top: 14px; gap: 6px }
+  nav { justify-content: space-between; width: min(100%, 450px); gap: 8px }
+  nav button { height: 46px; gap: 5px; font-size: 14px }
+  .hero { position: relative }
+  h1 { font-size: clamp(34px, 6vw, 42px); max-width: 68% }
+  .pottery { position: absolute; right: 0; top: 42px; width: 33% }
+  .eyebrow { font-size: 10px }
+  #metrics { font-size: 14px }
+  .controls { flex-wrap: wrap; justify-content: space-between; gap: 18px 5px; padding: 14px }
+  #timeline { flex-basis: 100%; gap: 4px }
+  #timeline button { font-size: 13px; padding: 7px 9px }
+  .agents, #bulletins { grid-template-columns: 1fr }
+  .agents { gap: 13px; padding: 16px 0 }
+  .agent + .agent { border: none }
+  .player { margin-bottom: 15px }
+  .reason { padding-left: 0 }
+  .sets { flex-direction: column; align-items: stretch }
+  .heading { padding-block: 16px }
+  #map .heading { align-items: flex-start; flex-direction: column; gap: 4px }
+  h2 { font-size: 23px }
+  summary { font-size: 14px; gap: 6px }
+}
+@media (max-width: 530px) {
+  #metrics span:first-child { flex-basis: 100% }
+  #metrics span:nth-child(2) { padding-left: 0; border: none }
+  nav button .icon { display: none }
+  .pottery { top: 58px; width: 37% }
+  h1 { max-width: 65%; font-size: clamp(28px, 7.8vw, 36px) }
+  #timeline button { padding-inline: 6px }
+  #play { width: 88px }
+  .buttons { gap: 5px }
+}
+@media (max-width: 370px) {
+  nav button { font-size: 12px }
+  .square { width: 32px }
+  #timeline button { padding-inline: 4px }
+  .controls { padding-inline: 9px }
+  #position { font-size: 12px }
+}
+</style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="pages" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6.5 9h2M6.5 13h2M15.5 9h2M15.5 13h2"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="m3 6 1.5 1.5L7 4m-4 8 1.5 1.5L7 10m-4 8 1.5 1.5L7 16M11 6h10M11 12h10M11 18h10"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="m4 15-1 6 6-1L21 8l-5-5Zm10-10 5 5M4 15l5 5"/></symbol>
+    <symbol id="replay" viewBox="0 0 24 24"><path d="M3 4v6h6M3.6 10A8.5 8.5 0 1 1 5 17"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="graph" viewBox="0 0 24 24"><circle cx="5" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="12" r="3"/><path d="m8 6 8 5m-8 7 8-5"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap mast">
+      <div class="brand">
+        <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M7 7h3c12 0 4 22 16 22h3M7 29h3c12 0 4-22 16-22h3" stroke="currentColor" stroke-width="3.5" fill="none"/>
+          <circle cx="7" cy="7" r="5"/><circle cx="7" cy="29" r="5"/><circle cx="29" cy="7" r="5"/><circle cx="29" cy="29" r="5" fill="#d85c38"/>
+        </svg>
+        Agent Claim Retraction
+      </div>
+      <nav aria-label="Report view">
+        <button data-view="bulletins"><svg class="icon"><use href="#pages"/></svg>Bulletins</button>
+        <button data-view="map"><svg class="icon"><use href="#graph"/></svg>Evidence map</button>
+        <button data-view="log"><svg class="icon"><use href="#list"/></svg>Decision log</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to step through the locally generated report.</noscript>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Truth maintenance simulation</div>
+        <h1 id="title"></h1>
+        <div id="metrics"></div>
+      </div>
+      <div class="pottery" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 150" fill="#192d4a" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="grain" width="7" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 0h1v1H0zM3 4l1-1v1zM6 1h.8v.8H6z" fill="#fbf8f0"/>
+    </pattern>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 4 4 0" stroke="#192d4a" stroke-width=".8"/>
+    </pattern>
+  </defs>
+  <circle cx="223" cy="58" r="46" fill="#ed7843"/>
+  <circle cx="223" cy="58" r="46" fill="url(#grain)" opacity=".57"/>
+  <path d="M35 131Q95 122 295 129L264 134l44 2-94 6-135-4 20-4z" fill="#e6d4bd"/>
+  <path d="M14 134l55-2m-26 5 77 2m-16-9 194 2m-135 6 95 3m24-5h37" fill="none" stroke="#192d4a" opacity=".65"/>
+
+  <!-- Cobalt vase and cut olive branches -->
+  <path d="M146 41q13-4 32 0l-1 5h-30z"/>
+  <path d="M161 45Q133 16 81 22m60 8-19-19m-6 12-18 9m26-8-8 4m28 3-5 4m28 8q9-23 43-31m-27 11 18 1" fill="none" stroke="#192d4a" stroke-width="1.6"/>
+  <path d="M88 22Q66 9 51 24q15 7 37-2M105 22Q91 4 76 6q5 13 29 16M106 28Q83 28 76 45q22-3 30-17M122 25q-15 3-20 16 15 0 20-16M128 17Q123 3 104 3q8 13 24 14M144 33q-14 0-19 16 15-4 19-16M151 36Q152 14 136 9q0 18 15 27M177 31q13-4 22 8-16 1-22-8M185 23Q197 9 185 3q-7 11 0 20M195 24q14-8 27 3-13 6-27-3M197 16Q215 1 233 6q-10 10-36 10"/>
+  <path d="M147 44q3 19-14 25c-32 13-21 43 2 57l1 4q20 3 48 0l1-4c30-20 33-49 6-58q-18-6-14-24-16 2-30 0" fill="#2547ad"/>
+  <path d="M176 58q3 6 15 10c27 9 24 38-6 58l-1 4q-23 3-48 0l-1-4c60 4 75-42 41-68" opacity=".48"/>
+  <path d="M183 65c40 20 9 64-40 62q36 5 44-3 46-40-4-59" fill="url(#grain)" opacity=".6"/>
+  <g fill="none" stroke="#fbf8f0">
+    <path d="M148 49q15 3 28 0m-32 12q18 4 35 0m-38 3q19 5 41 0M121 74q30 13 79 0m-76 42q37 12 73 0" stroke-width="1.6"/>
+    <path d="M151 54v3m5-2v3m6-3v3m6-3v3m5-4v3M117 99q4-26 10-1t14 2 16 0 16 0 16-2 15-8" stroke-width="3"/>
+    <path d="M134 90l1 .5m13 17h1m15-17h1m15 16h1" stroke-width="4.7"/>
+  </g>
+
+  <!-- Earthenware pitcher -->
+  <path d="M70 85C27 66 22 117 66 120" fill="none" stroke="#d85c38" stroke-width="9"/>
+  <path d="M61 66q13 3 36 0l15-6-9 14c-4 10 20 18 18 39q-1 14-18 22-20 4-40-2C39 104 71 91 66 78z" fill="#d85c38"/>
+  <path d="M62 66q16-6 37-2l13-4-15 8q-22 2-35-2"/>
+  <path d="M55 108q2 22 50 20l-4 7q-20 3-38-2-9-10-8-25" fill="url(#hatch)" opacity=".59"/>
+  <path d="M67 75q16 4 34 0M67 85q18 5 36 0m-37 32q24 0 37-23" fill="none" stroke="#fbf8f0" stroke-width="2.3"/>
+  <path d="M75 117q-13-4-13-15 10 3 13 15m8-3q-14-11-8-19 10 6 8 19m8-5q-9-11 1-17 5 6-1 17m-13 7q9 11 21 6-5-8-21-6m12-7q10 8 19-1-8-5-19 1" fill="#fbf8f0"/>
+  <path d="M68 80q15 4 32 0M59 119q15 14 51 10" fill="none" stroke="#192d4a" stroke-width="1.4"/>
+  <path d="M104 86q30 23 5 45l-5-3q15-21 0-42" fill="url(#grain)"/>
+
+  <!-- Slip-painted serving bowl -->
+  <path d="M221 130v8q18 4 42 0v-9" fill="#2547ad"/>
+  <path d="M180 96c9 49 113 55 126 0z" fill="#fbf8f0" stroke="#192d4a" stroke-width="2"/>
+  <ellipse cx="243" cy="96" rx="63" ry="10" fill="#2547ad" stroke="#192d4a" stroke-width="2"/>
+  <path d="M187 97q42-12 106-3M199 99q39-7 66-4" fill="none" stroke="#fbf8f0" stroke-width="1.5"/>
+  <path d="M188 101q14 9 13 17-8-5-13-17M199 103q15 8 14 20-9-6-14-20M212 105q14 7 13 22-9-6-13-22M227 106q10 8 9 23-7-5-9-23M243 106q6 13 0 23-6-10 0-23M259 106q-2 16-10 23-1-15 10-23M274 105q-4 16-13 22-1-13 13-22M287 103q-5 14-14 20 0-12 14-20M298 101q-5 13-14 17 2-9 14-17" fill="#2547ad"/>
+  <path d="M199 120q37 23 88-1" fill="none" stroke="#2547ad" stroke-width="2.5"/>
+</svg>
+</div>
+    </section>
+    <section class="player panel" aria-label="Event timeline">
+      <div class="controls">
+        <div class="buttons">
+          <button id="play"></button>
+          <button id="prev" class="square" aria-label="Previous event" title="Previous event"><svg class="icon"><use href="#back"/></svg></button>
+          <button id="forward" class="square" aria-label="Next event" title="Next event"><svg class="icon"><use href="#next"/></svg></button>
+        </div>
+        <div id="position"></div>
+        <div id="timeline"></div>
+      </div>
+      <div class="agents" aria-live="polite" aria-atomic="true">
+        <div class="agent">
+          <span class="avatar"><svg class="icon"><use href="#eye"/></svg></span>
+          <div id="observer"></div>
+        </div>
+        <div class="agent">
+          <span class="avatar"><svg class="icon"><use href="#pen"/></svg></span>
+          <div id="writer"></div>
+        </div>
+      </div>
+    </section>
+    <section id="bulletins" aria-label="Bulletin comparison"></section>
+    <section id="map" class="panel" hidden aria-label="Evidence map">
+      <div class="heading"><h2>Evidence map</h2><span>Dashed lines indicate missing evidence</span></div>
+      <div id="diagrams" tabindex="0" aria-label="Observation and claim dependencies"><svg viewBox="0 0 1080 518" role="img" font-family="Segoe UI, Arial, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <title>Saturday Pottery Workshop · Evidence after O1 was recorded</title>
+  <rect x="0" y="0" width="1080" height="518" rx="9" fill="#fffefa" stroke="#fffefa" />
+  <text x="20" y="30" fill="#2649ac" font-size="13" font-weight="600">OBSERVATIONS</text>
+  <text x="510" y="30" fill="#2649ac" font-size="13" font-weight="600" text-anchor="middle">SUPPORT SETS</text>
+  <text x="675" y="30" fill="#2649ac" font-size="13" font-weight="600">BULLETIN CLAIMS</text>
+  <g fill="none">
+    <path d="M321 101 C384 101 384 89 447 89" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 89 C616 89 616 89 660 89" stroke="#137460" stroke-width="2" />
+    <path d="M321 101 C384 101 384 183 447 183" stroke="#2649ac" stroke-width="2" />
+    <path d="M321 339 C384 339 384 183 447 183" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M573 183 C616 183 616 183 660 183" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 101 C384 101 384 254 447 254" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 254 C616 254 616 277 660 277" stroke="#137460" stroke-width="2" />
+    <path d="M321 220 C384 220 384 300 447 300" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M573 300 C616 300 616 277 660 277" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 220 C384 220 384 371 447 371" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 339 C384 339 384 371 447 371" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M573 371 C616 371 616 371 660 371" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 458 C384 458 384 465 447 465" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M573 465 C616 465 616 465 660 465" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+  </g>
+  <g>
+    <rect x="14" y="69" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="94" fill="#2649ac" font-size="14" font-weight="600">O1   ·   Active</text>
+    <text x="28" y="117" fill="#192b45" font-size="15">Maya will demonstrate wheel throwing.</text>
+    <rect x="14" y="188" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#647184" />
+    <text x="28" y="213" fill="#647184" font-size="14" font-weight="600">O2   ·   Pending</text>
+    <text x="28" y="236" fill="#192b45" font-size="15">Leo will demonstrate glazing.</text>
+    <rect x="14" y="307" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#647184" />
+    <text x="28" y="332" fill="#647184" font-size="14" font-weight="600">O3   ·   Pending</text>
+    <text x="28" y="355" fill="#192b45" font-size="15">All demonstrations will be livestreamed.</text>
+    <rect x="14" y="426" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#647184" />
+    <text x="28" y="451" fill="#647184" font-size="14" font-weight="600">O4   ·   Pending</text>
+    <text x="28" y="474" fill="#192b45" font-size="15">Doors open at 9 AM.</text>
+    <rect x="660" y="57" width="406" height="64" rx="9" fill="#fffefa" stroke="#2649ac" />
+    <text x="675" y="82" fill="#2649ac" font-size="14" font-weight="600">C1   ·   Published</text>
+    <text x="675" y="105" fill="#192b45" font-size="16">Maya will demonstrate wheel throwing.</text>
+    <rect x="447" y="75" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="94" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O1</text>
+    <rect x="660" y="151" width="406" height="64" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="675" y="176" fill="#647184" font-size="14" font-weight="600">C2   ·   Pending</text>
+    <text x="675" y="199" fill="#192b45" font-size="16">Maya’s demonstration will be livestreamed.</text>
+    <rect x="447" y="169" width="126" height="28" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="510" y="188" fill="#647184" font-size="14" font-weight="600" text-anchor="middle">O1 AND O3</text>
+    <rect x="660" y="245" width="406" height="64" rx="9" fill="#fffefa" stroke="#2649ac" />
+    <text x="675" y="270" fill="#2649ac" font-size="14" font-weight="600">C3   ·   Published</text>
+    <text x="675" y="293" fill="#192b45" font-size="16">The workshop includes a live demonstration.</text>
+    <text x="510" y="281" fill="#647184" font-size="11" font-weight="600" text-anchor="middle">OR</text>
+    <rect x="447" y="240" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="259" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O1</text>
+    <rect x="447" y="286" width="126" height="28" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="510" y="305" fill="#647184" font-size="14" font-weight="600" text-anchor="middle">O2</text>
+    <rect x="660" y="339" width="406" height="64" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="675" y="364" fill="#647184" font-size="14" font-weight="600">C4   ·   Pending</text>
+    <text x="675" y="387" fill="#192b45" font-size="16">Leo’s demonstration will be livestreamed.</text>
+    <rect x="447" y="357" width="126" height="28" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="510" y="376" fill="#647184" font-size="14" font-weight="600" text-anchor="middle">O2 AND O3</text>
+    <rect x="660" y="433" width="406" height="64" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="675" y="458" fill="#647184" font-size="14" font-weight="600">C5   ·   Pending</text>
+    <text x="675" y="481" fill="#192b45" font-size="16">Doors open at 9 AM.</text>
+    <rect x="447" y="451" width="126" height="28" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="510" y="470" fill="#647184" font-size="14" font-weight="600" text-anchor="middle">O4</text>
+  </g>
+</svg>
+<svg viewBox="0 0 1080 518" role="img" font-family="Segoe UI, Arial, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <title>Saturday Pottery Workshop · Evidence after O2 was recorded</title>
+  <rect x="0" y="0" width="1080" height="518" rx="9" fill="#fffefa" stroke="#fffefa" />
+  <text x="20" y="30" fill="#2649ac" font-size="13" font-weight="600">OBSERVATIONS</text>
+  <text x="510" y="30" fill="#2649ac" font-size="13" font-weight="600" text-anchor="middle">SUPPORT SETS</text>
+  <text x="675" y="30" fill="#2649ac" font-size="13" font-weight="600">BULLETIN CLAIMS</text>
+  <g fill="none">
+    <path d="M321 101 C384 101 384 89 447 89" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 89 C616 89 616 89 660 89" stroke="#137460" stroke-width="2" />
+    <path d="M321 101 C384 101 384 183 447 183" stroke="#2649ac" stroke-width="2" />
+    <path d="M321 339 C384 339 384 183 447 183" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M573 183 C616 183 616 183 660 183" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 101 C384 101 384 254 447 254" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 254 C616 254 616 277 660 277" stroke="#137460" stroke-width="2" />
+    <path d="M321 220 C384 220 384 300 447 300" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 300 C616 300 616 277 660 277" stroke="#137460" stroke-width="2" />
+    <path d="M321 220 C384 220 384 371 447 371" stroke="#2649ac" stroke-width="2" />
+    <path d="M321 339 C384 339 384 371 447 371" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M573 371 C616 371 616 371 660 371" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 458 C384 458 384 465 447 465" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M573 465 C616 465 616 465 660 465" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+  </g>
+  <g>
+    <rect x="14" y="69" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="94" fill="#2649ac" font-size="14" font-weight="600">O1   ·   Active</text>
+    <text x="28" y="117" fill="#192b45" font-size="15">Maya will demonstrate wheel throwing.</text>
+    <rect x="14" y="188" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="213" fill="#2649ac" font-size="14" font-weight="600">O2   ·   Active</text>
+    <text x="28" y="236" fill="#192b45" font-size="15">Leo will demonstrate glazing.</text>
+    <rect x="14" y="307" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#647184" />
+    <text x="28" y="332" fill="#647184" font-size="14" font-weight="600">O3   ·   Pending</text>
+    <text x="28" y="355" fill="#192b45" font-size="15">All demonstrations will be livestreamed.</text>
+    <rect x="14" y="426" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#647184" />
+    <text x="28" y="451" fill="#647184" font-size="14" font-weight="600">O4   ·   Pending</text>
+    <text x="28" y="474" fill="#192b45" font-size="15">Doors open at 9 AM.</text>
+    <rect x="660" y="57" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="82" fill="#137460" font-size="14" font-weight="600">C1   ·   Retained</text>
+    <text x="675" y="105" fill="#192b45" font-size="16">Maya will demonstrate wheel throwing.</text>
+    <rect x="447" y="75" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="94" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O1</text>
+    <rect x="660" y="151" width="406" height="64" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="675" y="176" fill="#647184" font-size="14" font-weight="600">C2   ·   Pending</text>
+    <text x="675" y="199" fill="#192b45" font-size="16">Maya’s demonstration will be livestreamed.</text>
+    <rect x="447" y="169" width="126" height="28" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="510" y="188" fill="#647184" font-size="14" font-weight="600" text-anchor="middle">O1 AND O3</text>
+    <rect x="660" y="245" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="270" fill="#137460" font-size="14" font-weight="600">C3   ·   Retained</text>
+    <text x="675" y="293" fill="#192b45" font-size="16">The workshop includes a live demonstration.</text>
+    <text x="510" y="281" fill="#647184" font-size="11" font-weight="600" text-anchor="middle">OR</text>
+    <rect x="447" y="240" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="259" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O1</text>
+    <rect x="447" y="286" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="305" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O2</text>
+    <rect x="660" y="339" width="406" height="64" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="675" y="364" fill="#647184" font-size="14" font-weight="600">C4   ·   Pending</text>
+    <text x="675" y="387" fill="#192b45" font-size="16">Leo’s demonstration will be livestreamed.</text>
+    <rect x="447" y="357" width="126" height="28" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="510" y="376" fill="#647184" font-size="14" font-weight="600" text-anchor="middle">O2 AND O3</text>
+    <rect x="660" y="433" width="406" height="64" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="675" y="458" fill="#647184" font-size="14" font-weight="600">C5   ·   Pending</text>
+    <text x="675" y="481" fill="#192b45" font-size="16">Doors open at 9 AM.</text>
+    <rect x="447" y="451" width="126" height="28" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="510" y="470" fill="#647184" font-size="14" font-weight="600" text-anchor="middle">O4</text>
+  </g>
+</svg>
+<svg viewBox="0 0 1080 518" role="img" font-family="Segoe UI, Arial, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <title>Saturday Pottery Workshop · Evidence after O3 was recorded</title>
+  <rect x="0" y="0" width="1080" height="518" rx="9" fill="#fffefa" stroke="#fffefa" />
+  <text x="20" y="30" fill="#2649ac" font-size="13" font-weight="600">OBSERVATIONS</text>
+  <text x="510" y="30" fill="#2649ac" font-size="13" font-weight="600" text-anchor="middle">SUPPORT SETS</text>
+  <text x="675" y="30" fill="#2649ac" font-size="13" font-weight="600">BULLETIN CLAIMS</text>
+  <g fill="none">
+    <path d="M321 101 C384 101 384 89 447 89" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 89 C616 89 616 89 660 89" stroke="#137460" stroke-width="2" />
+    <path d="M321 101 C384 101 384 183 447 183" stroke="#2649ac" stroke-width="2" />
+    <path d="M321 339 C384 339 384 183 447 183" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 183 C616 183 616 183 660 183" stroke="#137460" stroke-width="2" />
+    <path d="M321 101 C384 101 384 254 447 254" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 254 C616 254 616 277 660 277" stroke="#137460" stroke-width="2" />
+    <path d="M321 220 C384 220 384 300 447 300" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 300 C616 300 616 277 660 277" stroke="#137460" stroke-width="2" />
+    <path d="M321 220 C384 220 384 371 447 371" stroke="#2649ac" stroke-width="2" />
+    <path d="M321 339 C384 339 384 371 447 371" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 371 C616 371 616 371 660 371" stroke="#137460" stroke-width="2" />
+    <path d="M321 458 C384 458 384 465 447 465" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M573 465 C616 465 616 465 660 465" stroke="#647184" stroke-width="2" stroke-dasharray="5 4" />
+  </g>
+  <g>
+    <rect x="14" y="69" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="94" fill="#2649ac" font-size="14" font-weight="600">O1   ·   Active</text>
+    <text x="28" y="117" fill="#192b45" font-size="15">Maya will demonstrate wheel throwing.</text>
+    <rect x="14" y="188" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="213" fill="#2649ac" font-size="14" font-weight="600">O2   ·   Active</text>
+    <text x="28" y="236" fill="#192b45" font-size="15">Leo will demonstrate glazing.</text>
+    <rect x="14" y="307" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="332" fill="#2649ac" font-size="14" font-weight="600">O3   ·   Active</text>
+    <text x="28" y="355" fill="#192b45" font-size="15">All demonstrations will be livestreamed.</text>
+    <rect x="14" y="426" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#647184" />
+    <text x="28" y="451" fill="#647184" font-size="14" font-weight="600">O4   ·   Pending</text>
+    <text x="28" y="474" fill="#192b45" font-size="15">Doors open at 9 AM.</text>
+    <rect x="660" y="57" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="82" fill="#137460" font-size="14" font-weight="600">C1   ·   Retained</text>
+    <text x="675" y="105" fill="#192b45" font-size="16">Maya will demonstrate wheel throwing.</text>
+    <rect x="447" y="75" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="94" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O1</text>
+    <rect x="660" y="151" width="406" height="64" rx="9" fill="#fffefa" stroke="#2649ac" />
+    <text x="675" y="176" fill="#2649ac" font-size="14" font-weight="600">C2   ·   Published</text>
+    <text x="675" y="199" fill="#192b45" font-size="16">Maya’s demonstration will be livestreamed.</text>
+    <rect x="447" y="169" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="188" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O1 AND O3</text>
+    <rect x="660" y="245" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="270" fill="#137460" font-size="14" font-weight="600">C3   ·   Retained</text>
+    <text x="675" y="293" fill="#192b45" font-size="16">The workshop includes a live demonstration.</text>
+    <text x="510" y="281" fill="#647184" font-size="11" font-weight="600" text-anchor="middle">OR</text>
+    <rect x="447" y="240" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="259" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O1</text>
+    <rect x="447" y="286" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="305" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O2</text>
+    <rect x="660" y="339" width="406" height="64" rx="9" fill="#fffefa" stroke="#2649ac" />
+    <text x="675" y="364" fill="#2649ac" font-size="14" font-weight="600">C4   ·   Published</text>
+    <text x="675" y="387" fill="#192b45" font-size="16">Leo’s demonstration will be livestreamed.</text>
+    <rect x="447" y="357" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="376" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O2 AND O3</text>
+    <rect x="660" y="433" width="406" height="64" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="675" y="458" fill="#647184" font-size="14" font-weight="600">C5   ·   Pending</text>
+    <text x="675" y="481" fill="#192b45" font-size="16">Doors open at 9 AM.</text>
+    <rect x="447" y="451" width="126" height="28" rx="9" fill="#fffefa" stroke="#647184" />
+    <text x="510" y="470" fill="#647184" font-size="14" font-weight="600" text-anchor="middle">O4</text>
+  </g>
+</svg>
+<svg viewBox="0 0 1080 518" role="img" font-family="Segoe UI, Arial, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <title>Saturday Pottery Workshop · Evidence after O4 was recorded</title>
+  <rect x="0" y="0" width="1080" height="518" rx="9" fill="#fffefa" stroke="#fffefa" />
+  <text x="20" y="30" fill="#2649ac" font-size="13" font-weight="600">OBSERVATIONS</text>
+  <text x="510" y="30" fill="#2649ac" font-size="13" font-weight="600" text-anchor="middle">SUPPORT SETS</text>
+  <text x="675" y="30" fill="#2649ac" font-size="13" font-weight="600">BULLETIN CLAIMS</text>
+  <g fill="none">
+    <path d="M321 101 C384 101 384 89 447 89" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 89 C616 89 616 89 660 89" stroke="#137460" stroke-width="2" />
+    <path d="M321 101 C384 101 384 183 447 183" stroke="#2649ac" stroke-width="2" />
+    <path d="M321 339 C384 339 384 183 447 183" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 183 C616 183 616 183 660 183" stroke="#137460" stroke-width="2" />
+    <path d="M321 101 C384 101 384 254 447 254" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 254 C616 254 616 277 660 277" stroke="#137460" stroke-width="2" />
+    <path d="M321 220 C384 220 384 300 447 300" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 300 C616 300 616 277 660 277" stroke="#137460" stroke-width="2" />
+    <path d="M321 220 C384 220 384 371 447 371" stroke="#2649ac" stroke-width="2" />
+    <path d="M321 339 C384 339 384 371 447 371" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 371 C616 371 616 371 660 371" stroke="#137460" stroke-width="2" />
+    <path d="M321 458 C384 458 384 465 447 465" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 465 C616 465 616 465 660 465" stroke="#137460" stroke-width="2" />
+  </g>
+  <g>
+    <rect x="14" y="69" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="94" fill="#2649ac" font-size="14" font-weight="600">O1   ·   Active</text>
+    <text x="28" y="117" fill="#192b45" font-size="15">Maya will demonstrate wheel throwing.</text>
+    <rect x="14" y="188" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="213" fill="#2649ac" font-size="14" font-weight="600">O2   ·   Active</text>
+    <text x="28" y="236" fill="#192b45" font-size="15">Leo will demonstrate glazing.</text>
+    <rect x="14" y="307" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="332" fill="#2649ac" font-size="14" font-weight="600">O3   ·   Active</text>
+    <text x="28" y="355" fill="#192b45" font-size="15">All demonstrations will be livestreamed.</text>
+    <rect x="14" y="426" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="451" fill="#2649ac" font-size="14" font-weight="600">O4   ·   Active</text>
+    <text x="28" y="474" fill="#192b45" font-size="15">Doors open at 9 AM.</text>
+    <rect x="660" y="57" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="82" fill="#137460" font-size="14" font-weight="600">C1   ·   Retained</text>
+    <text x="675" y="105" fill="#192b45" font-size="16">Maya will demonstrate wheel throwing.</text>
+    <rect x="447" y="75" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="94" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O1</text>
+    <rect x="660" y="151" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="176" fill="#137460" font-size="14" font-weight="600">C2   ·   Retained</text>
+    <text x="675" y="199" fill="#192b45" font-size="16">Maya’s demonstration will be livestreamed.</text>
+    <rect x="447" y="169" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="188" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O1 AND O3</text>
+    <rect x="660" y="245" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="270" fill="#137460" font-size="14" font-weight="600">C3   ·   Retained</text>
+    <text x="675" y="293" fill="#192b45" font-size="16">The workshop includes a live demonstration.</text>
+    <text x="510" y="281" fill="#647184" font-size="11" font-weight="600" text-anchor="middle">OR</text>
+    <rect x="447" y="240" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="259" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O1</text>
+    <rect x="447" y="286" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="305" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O2</text>
+    <rect x="660" y="339" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="364" fill="#137460" font-size="14" font-weight="600">C4   ·   Retained</text>
+    <text x="675" y="387" fill="#192b45" font-size="16">Leo’s demonstration will be livestreamed.</text>
+    <rect x="447" y="357" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="376" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O2 AND O3</text>
+    <rect x="660" y="433" width="406" height="64" rx="9" fill="#fffefa" stroke="#2649ac" />
+    <text x="675" y="458" fill="#2649ac" font-size="14" font-weight="600">C5   ·   Published</text>
+    <text x="675" y="481" fill="#192b45" font-size="16">Doors open at 9 AM.</text>
+    <rect x="447" y="451" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="470" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O4</text>
+  </g>
+</svg>
+<svg viewBox="0 0 1080 518" role="img" font-family="Segoe UI, Arial, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <title>Saturday Pottery Workshop · Evidence after O1 was withdrawn</title>
+  <rect x="0" y="0" width="1080" height="518" rx="9" fill="#fffefa" stroke="#fffefa" />
+  <text x="20" y="30" fill="#2649ac" font-size="13" font-weight="600">OBSERVATIONS</text>
+  <text x="510" y="30" fill="#2649ac" font-size="13" font-weight="600" text-anchor="middle">SUPPORT SETS</text>
+  <text x="675" y="30" fill="#2649ac" font-size="13" font-weight="600">BULLETIN CLAIMS</text>
+  <g fill="none">
+    <path d="M321 101 C384 101 384 89 447 89" stroke="#b34026" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M573 89 C616 89 616 89 660 89" stroke="#b34026" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 101 C384 101 384 183 447 183" stroke="#b34026" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 339 C384 339 384 183 447 183" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 183 C616 183 616 183 660 183" stroke="#b34026" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 101 C384 101 384 254 447 254" stroke="#b34026" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M573 254 C616 254 616 277 660 277" stroke="#b34026" stroke-width="2" stroke-dasharray="5 4" />
+    <path d="M321 220 C384 220 384 300 447 300" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 300 C616 300 616 277 660 277" stroke="#137460" stroke-width="2" />
+    <path d="M321 220 C384 220 384 371 447 371" stroke="#2649ac" stroke-width="2" />
+    <path d="M321 339 C384 339 384 371 447 371" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 371 C616 371 616 371 660 371" stroke="#137460" stroke-width="2" />
+    <path d="M321 458 C384 458 384 465 447 465" stroke="#2649ac" stroke-width="2" />
+    <path d="M573 465 C616 465 616 465 660 465" stroke="#137460" stroke-width="2" />
+  </g>
+  <g>
+    <rect x="14" y="69" width="307" height="64" rx="9" fill="#fff2eb" stroke="#b34026" />
+    <text x="28" y="94" fill="#b34026" font-size="14" font-weight="600">O1   ·   Withdrawn</text>
+    <text x="28" y="117" fill="#192b45" font-size="15">Maya will demonstrate wheel throwing.</text>
+    <rect x="14" y="188" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="213" fill="#2649ac" font-size="14" font-weight="600">O2   ·   Active</text>
+    <text x="28" y="236" fill="#192b45" font-size="15">Leo will demonstrate glazing.</text>
+    <rect x="14" y="307" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="332" fill="#2649ac" font-size="14" font-weight="600">O3   ·   Active</text>
+    <text x="28" y="355" fill="#192b45" font-size="15">All demonstrations will be livestreamed.</text>
+    <rect x="14" y="426" width="307" height="64" rx="9" fill="#f4f6fc" stroke="#2649ac" />
+    <text x="28" y="451" fill="#2649ac" font-size="14" font-weight="600">O4   ·   Active</text>
+    <text x="28" y="474" fill="#192b45" font-size="15">Doors open at 9 AM.</text>
+    <rect x="660" y="57" width="406" height="64" rx="9" fill="#fffefa" stroke="#b34026" />
+    <text x="675" y="82" fill="#b34026" font-size="14" font-weight="600">C1   ·   Retracted</text>
+    <text x="675" y="105" fill="#192b45" font-size="16">Maya will demonstrate wheel throwing.</text>
+    <rect x="447" y="75" width="126" height="28" rx="9" fill="#fffefa" stroke="#b34026" />
+    <text x="510" y="94" fill="#b34026" font-size="14" font-weight="600" text-anchor="middle">O1</text>
+    <rect x="660" y="151" width="406" height="64" rx="9" fill="#fffefa" stroke="#b34026" />
+    <text x="675" y="176" fill="#b34026" font-size="14" font-weight="600">C2   ·   Retracted</text>
+    <text x="675" y="199" fill="#192b45" font-size="16">Maya’s demonstration will be livestreamed.</text>
+    <rect x="447" y="169" width="126" height="28" rx="9" fill="#fffefa" stroke="#b34026" />
+    <text x="510" y="188" fill="#b34026" font-size="14" font-weight="600" text-anchor="middle">O1 AND O3</text>
+    <rect x="660" y="245" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="270" fill="#137460" font-size="14" font-weight="600">C3   ·   Retained</text>
+    <text x="675" y="293" fill="#192b45" font-size="16">The workshop includes a live demonstration.</text>
+    <text x="510" y="281" fill="#647184" font-size="11" font-weight="600" text-anchor="middle">OR</text>
+    <rect x="447" y="240" width="126" height="28" rx="9" fill="#fffefa" stroke="#b34026" />
+    <text x="510" y="259" fill="#b34026" font-size="14" font-weight="600" text-anchor="middle">O1</text>
+    <rect x="447" y="286" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="305" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O2</text>
+    <rect x="660" y="339" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="364" fill="#137460" font-size="14" font-weight="600">C4   ·   Retained</text>
+    <text x="675" y="387" fill="#192b45" font-size="16">Leo’s demonstration will be livestreamed.</text>
+    <rect x="447" y="357" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="376" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O2 AND O3</text>
+    <rect x="660" y="433" width="406" height="64" rx="9" fill="#fffefa" stroke="#137460" />
+    <text x="675" y="458" fill="#137460" font-size="14" font-weight="600">C5   ·   Retained</text>
+    <text x="675" y="481" fill="#192b45" font-size="16">Doors open at 9 AM.</text>
+    <rect x="447" y="451" width="126" height="28" rx="9" fill="#e8f5ef" stroke="#137460" />
+    <text x="510" y="470" fill="#137460" font-size="14" font-weight="600" text-anchor="middle">O4</text>
+  </g>
+</svg></div>
+    </section>
+    <section id="log" class="panel" hidden aria-label="Decision log"></section>
+  </main>
+  <script id="data" type="application/json">{"title":"Saturday Pottery Workshop","observations":[{"id":"O1","text":"Maya will demonstrate wheel throwing.","source":"Booking confirmation"},{"id":"O2","text":"Leo will demonstrate glazing.","source":"Instructor confirmation"},{"id":"O3","text":"All demonstrations will be livestreamed.","source":"Production team"},{"id":"O4","text":"Doors open at 9 AM.","source":"Venue manager"}],"claims":[{"id":"C1","text":"Maya will demonstrate wheel throwing.","supportSets":[["O1"]]},{"id":"C2","text":"Maya\u2019s demonstration will be livestreamed.","supportSets":[["O1","O3"]]},{"id":"C3","text":"The workshop includes a live demonstration.","supportSets":[["O1"],["O2"]]},{"id":"C4","text":"Leo\u2019s demonstration will be livestreamed.","supportSets":[["O2","O3"]]},{"id":"C5","text":"Doors open at 9 AM.","supportSets":[["O4"]]}],"history":[{"event":{"type":"observe","observationId":"O1","reason":null},"activeObservations":["O1"],"withdrawals":{},"reviews":[{"decision":{"claimId":"C1","sets":[{"required":["O1"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Published","explanation":"The claim is supported by O1."},{"decision":{"claimId":"C2","sets":[{"required":["O1","O3"],"missing":["O3"],"isComplete":false}],"isSupported":false},"status":"Pending","explanation":"No complete support set yet. Missing observations include O3."},{"decision":{"claimId":"C3","sets":[{"required":["O1"],"missing":[],"isComplete":true},{"required":["O2"],"missing":["O2"],"isComplete":false}],"isSupported":true},"status":"Published","explanation":"The claim has independent support from O1, even without O2."},{"decision":{"claimId":"C4","sets":[{"required":["O2","O3"],"missing":["O2","O3"],"isComplete":false}],"isSupported":false},"status":"Pending","explanation":"No complete support set yet. Missing observations include O2, O3."},{"decision":{"claimId":"C5","sets":[{"required":["O4"],"missing":["O4"],"isComplete":false}],"isSupported":false},"status":"Pending","explanation":"No complete support set yet. Missing observations include O4."}],"publishedIds":["C1","C3"]},{"event":{"type":"observe","observationId":"O2","reason":null},"activeObservations":["O1","O2"],"withdrawals":{},"reviews":[{"decision":{"claimId":"C1","sets":[{"required":["O1"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Retained","explanation":"The claim is supported by O1."},{"decision":{"claimId":"C2","sets":[{"required":["O1","O3"],"missing":["O3"],"isComplete":false}],"isSupported":false},"status":"Pending","explanation":"No complete support set yet. Missing observations include O3."},{"decision":{"claimId":"C3","sets":[{"required":["O1"],"missing":[],"isComplete":true},{"required":["O2"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Retained","explanation":"Both alternatives provide complete support."},{"decision":{"claimId":"C4","sets":[{"required":["O2","O3"],"missing":["O3"],"isComplete":false}],"isSupported":false},"status":"Pending","explanation":"No complete support set yet. Missing observations include O3."},{"decision":{"claimId":"C5","sets":[{"required":["O4"],"missing":["O4"],"isComplete":false}],"isSupported":false},"status":"Pending","explanation":"No complete support set yet. Missing observations include O4."}],"publishedIds":["C1","C3"]},{"event":{"type":"observe","observationId":"O3","reason":null},"activeObservations":["O1","O2","O3"],"withdrawals":{},"reviews":[{"decision":{"claimId":"C1","sets":[{"required":["O1"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Retained","explanation":"The claim is supported by O1."},{"decision":{"claimId":"C2","sets":[{"required":["O1","O3"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Published","explanation":"All required observations are active (O1 and O3)."},{"decision":{"claimId":"C3","sets":[{"required":["O1"],"missing":[],"isComplete":true},{"required":["O2"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Retained","explanation":"Both alternatives provide complete support."},{"decision":{"claimId":"C4","sets":[{"required":["O2","O3"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Published","explanation":"All required observations are active (O2 and O3)."},{"decision":{"claimId":"C5","sets":[{"required":["O4"],"missing":["O4"],"isComplete":false}],"isSupported":false},"status":"Pending","explanation":"No complete support set yet. Missing observations include O4."}],"publishedIds":["C1","C2","C3","C4"]},{"event":{"type":"observe","observationId":"O4","reason":null},"activeObservations":["O1","O2","O3","O4"],"withdrawals":{},"reviews":[{"decision":{"claimId":"C1","sets":[{"required":["O1"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Retained","explanation":"The claim is supported by O1."},{"decision":{"claimId":"C2","sets":[{"required":["O1","O3"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Retained","explanation":"All required observations are active (O1 and O3)."},{"decision":{"claimId":"C3","sets":[{"required":["O1"],"missing":[],"isComplete":true},{"required":["O2"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Retained","explanation":"Both alternatives provide complete support."},{"decision":{"claimId":"C4","sets":[{"required":["O2","O3"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Retained","explanation":"All required observations are active (O2 and O3)."},{"decision":{"claimId":"C5","sets":[{"required":["O4"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Published","explanation":"The claim is supported by O4."}],"publishedIds":["C1","C2","C3","C4","C5"]},{"event":{"type":"withdraw","observationId":"O1","reason":"Maya\u2019s booking confirmation was for last week\u2019s workshop."},"activeObservations":["O2","O3","O4"],"withdrawals":{"O1":"Maya\u2019s booking confirmation was for last week\u2019s workshop."},"reviews":[{"decision":{"claimId":"C1","sets":[{"required":["O1"],"missing":["O1"],"isComplete":false}],"isSupported":false},"status":"Retracted","explanation":"O1 was the only source and has been withdrawn."},{"decision":{"claimId":"C2","sets":[{"required":["O1","O3"],"missing":["O1"],"isComplete":false}],"isSupported":false},"status":"Retracted","explanation":"The remaining evidence (O3) is insufficient. The claim also requires O1."},{"decision":{"claimId":"C3","sets":[{"required":["O1"],"missing":["O1"],"isComplete":false},{"required":["O2"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Retained","explanation":"The claim has independent support from O2, even without O1."},{"decision":{"claimId":"C4","sets":[{"required":["O2","O3"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Retained","explanation":"All required observations are active (O2 and O3)."},{"decision":{"claimId":"C5","sets":[{"required":["O4"],"missing":[],"isComplete":true}],"isSupported":true},"status":"Retained","explanation":"The claim is supported by O4."}],"publishedIds":["C3","C4","C5"]}]}</script>
+  <script>"use strict";
+
+const get = id => document.getElementById(id);
+const { title, observations, claims, history: steps } = JSON.parse(get("data").textContent);
+const observation = id => observations.find(o => o.id === id);
+const claim = id => claims.find(c => c.id === id);
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
+const escapeHtml = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+let index = steps.length - 1;
+let timer;
+let view = "bulletins";
+get("title").textContent = title;
+document.title = title + " · Agent Claim Retraction";
+
+function showView(name) {
+    view = name;
+    for (const button of document.querySelectorAll("[data-view]")) {
+        const selected = button.dataset.view === name;
+        button.setAttribute("aria-pressed", selected);
+        get(button.dataset.view).hidden = !selected;
+    }
+}
+
+for (const button of document.querySelectorAll("[data-view]")) {
+    button.onclick = () => showView(button.dataset.view);
+}
+
+steps.forEach(({ event }, i) => {
+    const button = document.createElement("button");
+    const withdrawn = event.type === "withdraw";
+    button.className = withdrawn ? "withdraw" : "";
+    button.title = `Event ${i + 1} · ${withdrawn ? "Withdraw" : "Observe"} ${event.observationId}`;
+    button.setAttribute("aria-label", button.title);
+    button.innerHTML = icon(withdrawn ? "minus" : "plus") + escapeHtml(event.observationId);
+    button.onclick = () => go(i);
+    get("timeline").append(button);
+});
+
+function eventSummary(step) {
+    const { event, reviews, activeObservations } = step;
+    const fact = observation(event.observationId);
+    const withdrawn = event.type === "withdraw";
+    const count = status => reviews.filter(r => r.status === status).length;
+    const results = ["Published", "Retained", "Retracted"].filter(count)
+        .map(status => `<span class="${status}"><b>${icon(status === "Retracted" ? "minus" : status === "Retained" ? "check" : "plus")}</b>${count(status)} ${status.toLowerCase()}</span>`);
+    get("metrics").innerHTML = `<span>${icon("eye")}${activeObservations.length} of ${observations.length} observations active</span>` + results.join("");
+    get("position").textContent = `Event ${index + 1} of ${steps.length}`;
+    [...get("timeline").children].forEach((button, i) => {
+        button.setAttribute("aria-current", i === index ? "step" : "false");
+        button.classList.toggle("future", i > index);
+    });
+    get("observer").innerHTML = `<strong>Observer</strong> ${withdrawn ? "withdrew" : "recorded"}
+        <b class="tag ${withdrawn ? "Retracted" : ""}">${escapeHtml(fact.id)}</b>
+        <p>${escapeHtml(withdrawn ? event.reason : fact.text)}</p>`;
+    const independent = reviews.find(r => r.status === "Retained" &&
+        r.decision.sets.some(s => s.missing.includes(fact.id)));
+    const detail = independent ? independent.explanation :
+        withdrawn ? "Claims without a complete support set leave the bulletin." : "Source of the new evidence — " + fact.source;
+    get("writer").innerHTML = `<strong>Writer</strong> ${withdrawn ? "kept" : "included"}
+        ${step.publishedIds.length} of ${claims.length} claims
+        <p>${independent ? escapeHtml(independent.decision.claimId) + " · " : ""}${escapeHtml(detail)}</p>`;
+}
+
+function bulletin(label, ids, step, original) {
+    const lines = ids.map(id => {
+        const { status } = step.reviews.find(r => r.decision.claimId === id);
+        const marker = original && status !== "Retracted" ? "" :
+            icon(status === "Retracted" ? "minus" : status === "Retained" ? "check" : "plus");
+        return `<li class="${original && status !== "Retracted" ? "" : status}">
+            <span class="tag">${escapeHtml(id)}</span><span>${escapeHtml(claim(id).text)}</span>
+            ${marker ? `<span class="mark" role="img" aria-label="${status}">${marker}</span>` : ""}
+        </li>`;
+    });
+    return `<article class="panel sheet">
+        <div class="heading"><h2>${label}</h2><span>${ids.length} ${ids.length === 1 ? "claim" : "claims"}</span></div>
+        ${ids.length ? `<ul>${lines.join("")}</ul>` : '<p class="empty">No claims published yet.</p>'}
+    </article>`;
+}
+
+function decisionLog(step) {
+    // Keep the same claims expanded while stepping through the evidence.
+    const expanded = [...get("log").querySelectorAll("details")].map(row => row.open);
+    const rows = step.reviews.map(({ decision, status, explanation }, i) => {
+        const sets = decision.sets.map(set => {
+            const members = set.required.map(id => {
+                const missing = set.missing.includes(id);
+                return `<span class="${missing ? "missing" : ""}"><b>${escapeHtml(id)}</b> ${escapeHtml(observation(id).text)}
+                    <small>${escapeHtml(observation(id).source)} · ${!missing ? "Active" :
+                    Object.hasOwn(step.withdrawals, id) ? "Withdrawn" : "Awaiting observation"}</small></span>`;
+            });
+            return `<div class="set"><b>${set.isComplete ? "Complete" : "Incomplete"}</b>
+                ${members.join("<em>AND</em>")}</div>`;
+        });
+        return `<details${expanded[i] ? " open" : ""}><summary>
+            <span class="tag">${escapeHtml(decision.claimId)}</span>
+            <span>${escapeHtml(claim(decision.claimId).text)}</span>
+            <strong class="${status}">${status}</strong>${icon("next")}
+            </summary>
+            <div class="reason"><p>${escapeHtml(explanation)}</p>
+            <div class="sets">${sets.join("<em>OR</em>")}</div></div>
+        </details>`;
+    });
+    get("log").innerHTML = `<div class="heading"><h2>Decision log</h2><span>Event ${index + 1}</span></div>` + rows.join("");
+}
+
+function render() {
+    const step = steps[index];
+    const changing = step.event.type === "withdraw";
+    eventSummary(step);
+    get("bulletins").innerHTML =
+        bulletin(changing ? "Original bulletin" : "Previous bulletin", steps[index - 1]?.publishedIds ?? [], step, true) +
+        bulletin(changing ? "Revised bulletin" : "Current bulletin", step.publishedIds, step, false);
+    decisionLog(step);
+    [...get("diagrams").children].forEach((map, i) => map.toggleAttribute("hidden", i !== index));
+    get("prev").disabled = index === 0;
+    get("forward").disabled = index === steps.length - 1;
+    get("play").innerHTML = timer ? icon("pause") + "Pause" :
+        index === steps.length - 1 ? icon("replay") + "Replay" : icon("next") + "Play";
+}
+
+function pause() {
+    clearInterval(timer);
+    timer = undefined;
+}
+
+function go(i) {
+    pause();
+    index = i;
+    render();
+}
+
+get("prev").onclick = () => go(index - 1);
+get("forward").onclick = () => go(index + 1);
+get("play").onclick = () => {
+    if (timer) {
+        pause();
+    } else {
+        if (index === steps.length - 1) index = 0;
+        timer = setInterval(() => {
+            if (index < steps.length - 1) index++;
+            if (index === steps.length - 1) pause();
+            render();
+        }, 3000);
+    }
+    render();
+};
+
+showView(view);
+render();
+</script>
+</body>
+</html>

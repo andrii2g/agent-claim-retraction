@@ -17,11 +17,12 @@ public static class HtmlReportWriter
             scenario.Title, scenario.Observations, scenario.Claims, history
         }, Options);
 
-        // Insert data last. The default JSON encoder escapes HTML delimiters in scenario text.
+        // Insert scenario content last. Both the SVG and JSON writers escape HTML delimiters.
         return Read("report.html")
             .Replace("/*STYLE*/", Read("report.css"))
             .Replace("<!--POTTERY-->", Read("pottery.svg"))
             .Replace("/*SCRIPT*/", Read("report.js"))
+            .Replace("<!--MAPS-->", string.Join("\n", history.Select(step => EvidenceMap.Render(scenario, step))))
             .Replace("<!--DATA-->", data);
     }
 
